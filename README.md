@@ -1,132 +1,105 @@
-# OpenAI Agents SDK Demo
+# NewsSense — AI News Intelligence Agent
 
-This repository contains examples of using the OpenAI Agents SDK to build intelligent travel planning agents with progressively advanced capabilities.
+## 📂 Overview
 
-## Project Structure
+**NewsSense** is a multi-agent AI system that helps users:
 
-- `v1_basic_agent.py` - A simple agent example that generates a haiku about recursion
-- `v2_structured_output.py` - Travel agent with structured output using Pydantic models
-- `v3_tool_calls.py` - Travel agent with tool calls for weather forecasting
-- `v4_handoffs.py` - Travel agent with specialized sub-agents for flights and hotels
-- `v5_guardrails_and_context.py` - Travel agent with budget guardrails and user context
-- `v6_streamlit_agent.py` - A Streamlit web interface for the travel agent with chat memory
+* Track trending news
+* Verify claims using simulated retrieval-augmented generation (RAG)
+* Summarize news articles into concise bullet points
 
-## Setup
+The system uses OpenAI agents with Logfire for tracing and Pydantic for structured validation.
 
-1. Install the required dependencies:
+## 🧠 System Architecture
+
+### Agents:
+
+1. **Conversation Agent** (Controller)
+
+   * Entry point for all user queries
+   * Determines intent: Trending, Fact Check, or Summarize
+   * Routes queries to specialized agents
+   * Logs all decisions via Logfire
+
+2. **Trending News Agent**
+
+   * Fetches trending news headlines by topic/category
+   * Groups and ranks headlines (mocked)
+   * Tool: `get_trending_news(topic: str)`
+
+3. **Fact Checker Agent**
+
+   * Validates user claims using simulated RAG
+   * Returns verdict + supporting sources
+   * Tool: `fact_check_claim(claim: str)`
+
+4. **News Summarizer Agent**
+
+   * Summarizes articles into 3–5 bullet points
+   * Tool: `summarize_news(article_text: str)`
+
+## 🔧 Features
+
+* **Multi-Agent Routing:** Query intent detection and handoff to agents
+* **Pydantic Validation:** All agent inputs and outputs use structured schemas
+* **Logfire Integration:** Full agent behavior tracing
+* **Dummy Data Tools:** Simulated headline retrieval, claim checking, and summarization
+
+## 📅 Example Flows
+
+| User Query                         | Routed To             | Response Example                                    |
+| ---------------------------------- | --------------------- | --------------------------------------------------- |
+| "What’s trending in AI today?"     | Trending News Agent   | Headlines: Meta's LLM, Musk's Grok Update           |
+| "Is OpenAI partnering with Apple?" | Fact Checker Agent    | Verdict: Unconfirmed. Sources suggest ongoing talks |
+| "Summarize this article: ..."      | News Summarizer Agent | 3–5 bullet points summarizing the article           |
+
+## 📁 File Structure
+
+```
+.
+├── news_sense_agents.py   # Main code with all agents and tools
+├── README.md              # This file
+```
+
+## ✅ Setup Instructions
+
+1. Clone the repo:
+
+```bash
+git clone https://github.com/your-username/NewsSense.git
+cd NewsSense
+```
+
+2. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Create a `.env` file with your OpenAI API key:
+3. Set environment variables:
 
 ```
-BASE_URL="https://models.github.ai/inference/v1"
-API_KEY=
-MODEL_NAME="openai/gpt-4.1-nano"
+BASE_URL=https://api.openai.com/v1
+API_KEY=your-openai-api-key
+MODEL_NAME=gpt-4o  # Or any supported model
 ```
 
-## Running the Examples
-
-### Basic Agent (v1)
-
-Run the basic agent example:
+4. Run the project:
 
 ```bash
-python v1_basic_agent.py
+python news_sense_agents.py
 ```
 
-This will execute a simple agent that generates a haiku about recursion.
+## 🔍 Logs and Tracing
 
-### Structured Output Agent (v2)
+* All agent activities are traced using Logfire
+* Agent routing decisions and tool usage are recorded
 
-Run the structured output travel agent example:
+## 📚 Agent I/O Schemas (Pydantic)
 
-```bash
-python v2_structured_output.py
-```
+* `TrendingNewsResponse`
+* `FactCheckResult`
+* `NewsSummary`
 
-This demonstrates using Pydantic models to create structured travel plans with destinations, activities, and budget information.
 
-### Tool Calls Agent (v3)
 
-Run the tool calls travel agent example:
-
-```bash
-python v3_tool_calls.py
-```
-
-This version adds a weather forecasting tool to provide weather information for travel destinations.
-
-### Handoffs Agent (v4)
-
-Run the handoffs travel agent example:
-
-```bash
-python v4_handoffs.py
-```
-
-This version introduces specialized sub-agents for flight and hotel recommendations, demonstrating agent handoffs.
-
-### Guardrails and Context Agent (v5)
-
-Run the guardrails and context travel agent example:
-
-```bash
-python v5_guardrails_and_context.py
-```
-
-This version adds:
-- Budget analysis guardrails to validate if a travel budget is realistic
-- User context to store and use preferences like preferred airlines and hotel amenities
-
-[Optional] Follow the [Logfire setup intructions](https://logfire.pydantic.dev/docs/#logfire) (free to get started) for tracing in this version and version 6. This example will still work with Logfire configured but you won't get tracing.
-
-### Streamlit Chat Interface (v6)
-
-Launch the Streamlit web interface:
-
-```bash
-streamlit run v6_streamlit_agent.py
-```
-
-This will start a web server and open a browser window with the travel agent chat interface. Features include:
-
-- Persistent chat history within a session
-- User preference management in the sidebar
-- Beautifully formatted responses for different types of travel information
-- Support for conversation memory across multiple turns
-
-## Features Demonstrated
-
-1. **Basic Agent Configuration (v1)**
-   - Instructions and model settings
-   - Simple agent execution
-
-2. **Structured Output (v2)**
-   - Using Pydantic models for structured responses
-   - Travel planning with organized information
-
-3. **Tool Calls (v3)**
-   - Custom tools for retrieving external data
-   - Weather forecasting integration
-
-4. **Agent Handoffs (v4)**
-   - Specialized agents for flights and hotels
-   - Delegation to domain-specific experts
-
-5. **Guardrails and Context (v5)**
-   - Input validation with budget guardrails
-   - User context for personalized recommendations
-   - Preference-based sorting of results
-
-6. **Chat Interface (v6)**
-   - Conversation history and context
-   - User preference management
-   - Formatted responses for different output types
-   - Thread management for persistent conversations
-
-## Notes
-
-This is a demonstration project and uses simulated data for weather, flights, and hotels. In a production environment, you would integrate with real APIs for this information.
